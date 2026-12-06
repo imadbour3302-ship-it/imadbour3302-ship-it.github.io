@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Bounty Radar — Imad B.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="nav-in">
+  <a class="brand" href="index.html">imad<b>.dev</b></a>
+  <button class="burger">☰</button>
+  <div class="nav-links">
+    <a href="index.html" data-i18n="nav_home">Home</a>
+    <a href="projects.html" data-i18n="nav_projects">Projects</a>
+    <a href="services.html" data-i18n="nav_services">Services</a>
+    <a href="radar.html" class="on" data-i18n="nav_radar">Live Radar</a>
+    <a href="demo.html" data-i18n="nav_demo">Bot Demo</a>
+    <a href="contact.html" data-i18n="nav_contact">Contact</a>
+    <div class="langs">
+      <button data-l="en" onclick="_setLang('en')">EN</button>
+      <button data-l="fr" onclick="_setLang('fr')">FR</button>
+      <button data-l="ar" onclick="_setLang('ar')">ع</button>
+    </div>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1><span class="live-dot"></span> Bounty Radar</h1>
+    <p>Fresh GitHub issues offering real rewards — queried live from the public API, sorted by reward, newest marked. Refreshes every 2 minutes.</p>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <div class="strip">
+    <div class="stat"><b id="sFound">—</b><span>issues scanned</span></div>
+    <div class="stat g"><b id="sPaid">—</b><span>with $ amount</span></div>
+    <div class="stat"><b id="sTop">—</b><span>top reward</span></div>
+    <div class="stat"><b id="sUpd">—</b><span>last update</span></div>
+  </div>
+
+  <table>
+    <thead><tr><th>#</th><th>Bounty</th><th>Reward</th><th>Age</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="4" style="text-align:center;color:var(--dim);padding:30px">scanning GitHub…</td></tr></tbody>
+  </table>
+  <p class="note">Open issues mentioning a bounty, parsed for $ amounts — verify on the issue page before engaging. Powered by <a href="https://github.com/imadbour3302-ship-it/bounty-sniper">bounty-sniper</a>'s logic.</p>
+</div>
+
+<footer><div class="foot-in">
+  <span>Built by Imad B.</span>
+  <span><a href="index.html">← back home</a></span>
+</div></footer>
+
+<script src="app.js"></script>
+<script>
+const Q=encodeURIComponent("bounty in:title state:open type:issue");
+const URL=`https://api.github.com/search/issues?q=${Q}&sort=created&order=desc&per_page=40`;
+const REFRESH=120;let left=REFRESH;
+const money=t=>{const m=t.match(/\$\s?([\d,]+)/)||t.match(/([\d,]+)\s?(?:USD|usdc|USDC)/);return m?+m[1].replace(/,/g,""):0};
+const ago=d=>{const h=Math.max(1,Math.round((Date.now()-new Date(d))/36e5));return h<24?h+"h":Math.round(h/24)+"d"};
+
+async function tick(){
+  try{
+    const r=await fetch(URL,{headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok)throw new Error("GitHub API → "+r.status);
+    render((await r.json()).items||[]);
+    document.getElementById("err").style.display="none";
+  }catch(e){
+    const el=document.getElementById("err");el.style.display="block";
+    el.textContent="api hiccup: "+e.message+" — retrying";
+  }
+}
+function render(items){
+  const rows=items.map(it=>({it,amt:money(it.title)||money((it.labels||[]).map(l=>l.name).join(" ")),
+    fresh:(Date.now()-new Date(it.created_at))<48*36e5})).sort((a,b)=>b.amt-a.amt);
+  document.getElementById("sFound").textContent=items.length;
+  document.getElementById("sPaid").textContent=rows.filter(r=>r.amt>0).length;
+  document.getElementById("sTop").textContent=rows[0]&&rows[0].amt?"$"+rows[0].amt.toLocaleString():"—";
+  document.getElementById("sUpd").textContent=new Date().toLocaleTimeString();
+  document.getElementById("rows").innerHTML=rows.slice(0,25).map((r,i)=>`<tr>
+    <td style="color:var(--dim)">${i+1}</td>
+    <td><a class="t" href="${r.it.html_url}" target="_blank" rel="noopener">${r.it.title.replace(/</g,"&lt;")}${r.fresh?'<span class="badge">FRESH</span>':''}</a>
+      <div class="repo">${r.it.repository_url.split("/repos/")[1]||""}</div></td>
+    <td class="${r.amt?"amt":"amt none"}">${r.amt?"$"+r.amt.toLocaleString():"—"}</td>
+    <td class="age">${ago(r.it.created_at)}</td>
+  </tr>`).join("");
+}
+tick();
+</script>
+</body>
+</html>

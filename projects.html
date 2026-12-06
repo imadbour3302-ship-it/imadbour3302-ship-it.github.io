@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects — Imad B.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="nav-in">
+  <a class="brand" href="index.html">imad<b>.dev</b></a>
+  <button class="burger">☰</button>
+  <div class="nav-links">
+    <a href="index.html" data-i18n="nav_home">Home</a>
+    <a href="projects.html" class="on" data-i18n="nav_projects">Projects</a>
+    <a href="services.html" data-i18n="nav_services">Services</a>
+    <a href="radar.html" data-i18n="nav_radar">Live Radar</a>
+    <a href="demo.html" data-i18n="nav_demo">Bot Demo</a>
+    <a href="contact.html" data-i18n="nav_contact">Contact</a>
+    <div class="langs">
+      <button data-l="en" onclick="_setLang('en')">EN</button>
+      <button data-l="fr" onclick="_setLang('fr')">FR</button>
+      <button data-l="ar" onclick="_setLang('ar')">ع</button>
+    </div>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <h1>Projects</h1>
+    <p>Everything here ships and runs. English-first docs; most repos carry full Arabic documentation underneath.</p>
+  </div>
+
+  <section><div class="grid">
+    <div class="card"><span class="tag">Live · this site</span>
+      <h3><a href="radar.html">Bounty Radar</a></h3>
+      <p>The page you're on plus its radar: queries GitHub issue search live, parses reward amounts from titles and labels, ranks the freshest bounties. Zero backend — pure browser.</p>
+      <div class="ft"><div class="chips"><span class="chip">JS</span><span class="chip">GitHub API</span><span class="chip">i18n EN/FR/AR</span></div><a class="arrow" href="radar.html">open →</a></div>
+    </div>
+    <div class="card"><span class="tag">CLI tool</span>
+      <h3><a href="https://github.com/imadbour3302-ship-it/bounty-sniper">bounty-sniper</a></h3>
+      <p>Fresh-bounty scanner. Diffs the aggregated public feed against snapshots, searches GitHub for bounty-labelled issues under 72h old, filters verified dead ends (devpool lock, paused programs, strip-mined repos), scores by language fit. Ships with INTEL.md — a documented field report of what doesn't pay.</p>
+      <div class="ft"><div class="chips"><span class="chip">Node.js</span><span class="chip">zero deps</span></div><a class="arrow" href="https://github.com/imadbour3302-ship-it/bounty-sniper">repo →</a></div>
+    </div>
+    <div class="card"><span class="tag">System</span>
+      <h3><a href="https://github.com/imadbour3302-ship-it/lead-engine">lead-engine</a></h3>
+      <p>End-to-end client acquisition. Scrapes 7 free job boards for companies posting automation/AI roles (highest purchase intent), enriches to real domains and emails through a 7-step chain, drafts EN/DE outreach, manages everything from a local dashboard. One .bat runs the daily cycle.</p>
+      <div class="ft"><div class="chips"><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">SQLite</span></div><a class="arrow" href="https://github.com/imadbour3302-ship-it/lead-engine">repo →</a></div>
+    </div>
+    <div class="card"><span class="tag">Product</span>
+      <h3><a href="demo.html">business-bot</a></h3>
+      <p>Sellable Telegram bot for local businesses — clinics, salons, restaurants. Shows services & prices, books appointments, answers FAQs, alerts the owner. New client = edit one YAML, never touch code.</p>
+      <div class="ft"><div class="chips"><span class="chip">Python</span><span class="chip">python-telegram-bot</span><span class="chip">YAML</span></div><a class="arrow" href="demo.html">demo →</a></div>
+    </div>
+    <div class="card"><span class="tag">Web</span>
+      <h3><a href="https://github.com/imadbour3302-ship-it/capturedoc-website">capturedoc-website</a></h3>
+      <p>Corporate multilingual website — French / English / Arabic with full RTL layout support, built on Next.js 16 + Tailwind 4.</p>
+      <div class="ft"><div class="chips"><span class="chip">Next.js 16</span><span class="chip">Tailwind 4</span><span class="chip">TypeScript</span></div><a class="arrow" href="https://github.com/imadbour3302-ship-it/capturedoc-website">repo →</a></div>
+    </div>
+    <div class="card"><span class="tag">Meta</span>
+      <h3><a href="https://github.com/imadbour3302-ship-it/imadbour3302-ship-it">Profile README</a></h3>
+      <p>The profile page itself — hand-built layout, verified-reliable components only (every external badge service was tested before shipping).</p>
+      <div class="ft"><div class="chips"><span class="chip">Markdown</span></div><a class="arrow" href="https://github.com/imadbour3302-ship-it/imadbour3302-ship-it">repo →</a></div>
+    </div>
+  </div></section>
+</div>
+
+<footer><div class="foot-in">
+  <span>Built by Imad B.</span>
+  <span><a href="https://github.com/imadbour3302-ship-it">github.com/imadbour3302-ship-it</a></span>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
