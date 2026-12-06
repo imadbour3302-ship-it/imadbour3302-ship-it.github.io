@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funding Arbitrage — Live Monitor</title>
+<meta name="description" content="Live cross-exchange funding-rate arbitrage monitor — Binance vs Bybit perpetuals, refreshed every minute.">
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#21262d;--txt:#e6edf3;--dim:#8b949e;--blue:#58a6ff;--deep:#1f6feb;--green:#3fb950;--red:#f85149;--amber:#d29922}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  h1{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  h1 .x{color:var(--blue)}
+  .sub{color:var(--dim);font-size:14px;margin-top:6px;max-width:560px;line-height:1.5}
+  .live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:p 1.6s infinite}
+  @keyframes p{50%{opacity:.35}}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat b{display:block;font-size:24px;font-weight:700;color:var(--blue)}
+  .stat.g b{color:var(--green)}
+  .stat span{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  thead th{background:#0f141a;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.8px;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#1a2230}
+  .sym{font-weight:600}
+  .sym small{color:var(--dim);font-weight:400;margin-left:6px;font-size:11px}
+  .rate{font-variant-numeric:tabular-nums}
+  .rate.pos{color:var(--green)} .rate.neg{color:var(--red)}
+  .apr{font-weight:700;color:var(--green)}
+  .bar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--deep),var(--blue));margin-top:5px;transition:width .5s}
+  .ex{font-size:11px;color:var(--dim)}
+  .badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;color:#0d1117;background:var(--amber);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+  footer{margin-top:34px;color:var(--dim);font-size:13px;line-height:1.7;border-top:1px solid var(--line);padding-top:20px}
+  footer a{color:var(--blue);text-decoration:none}
+  .err{background:#2d1418;border:1px solid var(--red);color:#ffa198;border-radius:12px;padding:14px 18px;margin:20px 0;font-size:14px;display:none}
+  .note{font-size:12px;color:var(--dim);margin-top:14px}
+  @media(max-width:640px){h1{font-size:21px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Funding <span class="x">Arbitrage</span> — Live Monitor</h1>
+      <p class="sub">Cross-exchange funding-rate spreads on perpetual futures, computed live in your browser from public market data. No keys, no backend — just the tape.</p>
+    </div>
+    <div class="live"><span class="dot"></span><span id="liveTxt">connecting…</span></div>
+  </header>
+
+  <div class="err" id="err"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="sPairs">—</b><span>common symbols</span></div>
+    <div class="stat g"><b id="sBest">—</b><span>best spread APR</span></div>
+    <div class="stat"><b id="sEx">2</b><span>exchanges</span></div>
+    <div class="stat"><b id="sUpd">—</b><span>last update</span></div>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>#</th><th>Symbol</th><th>Binance rate</th><th>Bybit rate</th>
+      <th>Spread APR <span class="ex">est.</span></th><th class="hide-s">Mark price</th>
+    </tr></thead>
+    <tbody id="rows"><tr><td colspan="6" style="text-align:center;color:var(--dim);padding:30px">loading market data…</td></tr></tbody>
+  </table>
+  <p class="note">APR estimate = |funding A − funding B| × 3 fundings/day × 365. Headline spreads on small caps are transient — see the engine's risk notes before trading anything.</p>
+
+  <footer>
+    <b>How it works.</b> Perpetual futures pay a funding rate between longs and shorts every few hours.
+    When two exchanges price the same perp differently, a delta-neutral position — long the cheap side,
+    short the expensive side — harvests the spread with price risk cancelled.<br>
+    This page is the read-only face of <a href="https://github.com/imadbour3302-ship-it/funding-arb-bot"><b>funding-arb-bot</b></a>,
+    the engine that trades these spreads — dry-run first, honest risk model, zero-dependency.
+    Built by <a href="https://github.com/imadbour3302-ship-it">imadbour3302-ship-it</a>.
+  </footer>
+</div>
+
+<script>
+const BIN="https://fapi.binance.com/fapi/v1/premiumIndex";
+const BYB="https://api.bybit.com/v5/market/tickers?category=linear";
+const REFRESH=60;let left=REFRESH;
+
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(u+" → "+r.status);return r.json()}
+const pct=(x,n=4)=>(x*100).toFixed(n)+"%";
+
+async function tick(){
+  try{
+    const[bn,by]=await Promise.all([j(BIN),j(BYB)]);
+    const a={},out=[];
+    for(const s of bn)if(s.symbol.endsWith("USDT"))a[s.symbol]=+s.lastFundingRate;
+    const marks={};for(const s of bn)if(a[s.symbol]!==undefined)marks[s.symbol]=+s.markPrice;
+    for(const t of by.result.list){
+      if(!t.symbol.endsWith("USDT")||a[t.symbol]===undefined)continue;
+      const ar=+a[t.symbol],br=+t.fundingRate;
+      if(isNaN(ar)||isNaN(br))continue;
+      out.push({sym:t.symbol,a:ar,b:br,spread:Math.abs(ar-br)*3*365,mark:marks[t.symbol]||+t.markPrice});
+    }
+    out.sort((x,y)=>y.spread-x.spread);
+    render(out);
+    document.getElementById("err").style.display="none";
+  }catch(e){
+    const el=document.getElementById("err");el.style.display="block";
+    el.textContent="feed hiccup: "+e.message+" — retrying";
+  }
+}
+
+function render(out){
+  document.getElementById("sPairs").textContent=out.length.toLocaleString();
+  document.getElementById("sBest").textContent=pct(out[0].spread,1);
+  document.getElementById("sUpd").textContent=new Date().toLocaleTimeString();
+  const max=out[0].spread||1;
+  document.getElementById("rows").innerHTML=out.slice(0,25).map((o,i)=>{
+    const hot=o.spread>0.5?'<span class="badge">HOT</span>':'';
+    const base=o.sym.replace("USDT","");
+    return `<tr>
+      <td style="color:var(--dim)">${i+1}</td>
+      <td class="sym">${base}<small>/USDT</small>${hot}</td>
+      <td class="rate ${o.a>=0?"pos":"neg"}">${pct(o.a)}</td>
+      <td class="rate ${o.b>=0?"pos":"neg"}">${pct(o.b)}</td>
+      <td class="apr">${pct(o.spread,1)}<div class="bar" style="width:${Math.max(4,o.spread/max*100)}%"></div></td>
+      <td class="hide-s" style="color:var(--dim)">$${o.mark<1?o.mark.toPrecision(4):o.mark.toLocaleString(undefined,{maximumFractionDigits:2})}</td>
+    </tr>`;
+  }).join("");
+}
+
+setInterval(()=>{left--;if(left<=0){left=REFRESH;tick()}
+  document.getElementById("liveTxt").textContent="live · refresh in "+left+"s"},1000);
+tick();
+</script>
+</body>
+</html>
